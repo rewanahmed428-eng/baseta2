@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>بسيطة - خدمة دليفري</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <span class="logo-mark">ب</span>
+        <span class="logo-text">بسيطة دليفري</span>
+      </div>
+      <div class="header-contact">
+        للتواصل: <a href="tel:01012953036">01012953036</a>
+      </div>
+    </div>
+  </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-content">
+          <div>
+            <h1>بسيطة.. أسهل طريقة تطلب دليفري</h1>
+            <p>اطلب أكلك أو احتياجاتك، والباقي علينا. خدمة سريعة، بسيطة، وواضحة.</p>
+            <ul class="hero-highlights">
+              <li>تتبع حالة طلبك لحظة بلحظة</li>
+              <li>دعم واتساب وتليفون</li>
+              <li>خدمة في منطقتك بأسرع وقت</li>
+            </ul>
+          </div>
+          <div class="hero-card">
+            <h2>اطلب دلوقتي</h2>
+            <form id="orderForm">
+              <div class="form-group">
+                <label for="name">الاسم الكامل</label>
+                <input id="name" name="name" type="text" required />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">رقم التليفون</label>
+                <input id="phone" name="phone" type="tel" required />
+              </div>
+
+              <div class="form-group">
+                <label for="address">العنوان بالتفصيل</label>
+                <textarea id="address" name="address" rows="2" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="items">الطلب (مثال: 2 بيتزا مارجريتا، 1 بيبسي)</label>
+                <textarea id="items" name="items" rows="3" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="notes">ملاحظات إضافية (اختياري)</label>
+                <textarea id="notes" name="notes" rows="2"></textarea>
+              </div>
+
+              <button type="submit" class="btn-primary">تأكيد الطلب</button>
+
+              <p id="formMessage" class="form-message"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="info">
+        <div class="container info-grid">
+          <div class="info-card">
+            <h3>ليه تختار بسيطة؟</h3>
+            <p>بنركز على البساطة والوضوح. مفيش تعقيد، مفيش مفاجآت. طلبك يوصل لك بأسرع وقت.</p>
+          </div>
+          <div class="info-card">
+            <h3>مواعيد العمل</h3>
+            <p>كل يوم من 10 صباحًا لـ 12 منتصف الليل.</p>
+          </div>
+          <div class="info-card">
+            <h3>طرق التواصل</h3>
+            <p>
+              تليفون / واتساب:
+              <a href="tel:01012953036">01012953036</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span>© 2025 بسيطة دليفري</span>
+      <span>تواصل معنا: <a href="tel:01012953036">01012953036</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const BACKEND_URL = "http://localhost:4000";
+
+    const form = document.getElementById("orderForm");
+    const messageEl = document.getElementById("formMessage");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      messageEl.textContent = "";
+      messageEl.className = "form-message";
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const itemsText = document.getElementById("items").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+
+      if (!name || !phone || !address || !itemsText) {
+        messageEl.textContent = "من فضلك املى كل البيانات المطلوبة.";
+        messageEl.classList.add("error");
+        return;
+      }
+
+      const items = itemsText.split("\n").map(line => line.trim()).filter(Boolean);
+
+      try {
+        const res = await fetch(BACKEND_URL + "/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phone, address, items, notes })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "حصل خطأ، حاول تاني بعد شوية.");
+        }
+
+        const data = await res.json();
+        messageEl.textContent = "تم استلام طلبك بنجاح. رقم الطلب: " + data.id;
+        messageEl.classList.add("success");
+        form.reset();
+      } catch (err) {
+        messageEl.textContent = err.message || "حصل خطأ، حاول تاني.";
+        messageEl.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>
